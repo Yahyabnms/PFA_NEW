@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Séances - Emploi du temps{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h1><i class="fas fa-clock"></i> Gestion des Séances</h1>
+    </div>
+    <div class="col-md-6 text-end">
+        {% if can_edit %}
+        <a href="/admin/seances/seance/add/" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Ajouter une séance
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Filtres -->
+<div class="card mb-4">
+    <div class="card-header bg-light">
+        <h5><i class="fas fa-filter"></i> Filtres</h5>
+    </div>
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <label for="enseignant" class="form-label">Enseignant</label>
+                <select name="enseignant" id="enseignant" class="form-select">
+                    <option value="">-- Tous --</option>
+                    {% for ens in enseignants %}
+                    <option value="{{ ens.id }}" {% if request.GET.enseignant == ens.id|stringformat:"s" %}selected{% endif %}>
+                        {{ ens.nom }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label for="salle" class="form-label">Salle</label>
+                <select name="salle" id="salle" class="form-select">
+                    <option value="">-- Toutes --</option>
+                    {% for sal in salles %}
+                    <option value="{{ sal.id }}" {% if request.GET.salle == sal.id|stringformat:"s" %}selected{% endif %}>
+                        {{ sal.nom }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label for="search" class="form-label">Rechercher</label>
+                <input type="text" id="search" class="form-control" placeholder="Matière, salle...">
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-search"></i> Filtrer
+                </button>
+                <a href="" class="btn btn-secondary">
+                    <i class="fas fa-redo"></i> Réinitialiser
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Tableau des séances -->
+<div class="card">
+    <div class="card-header bg-success text-white">
+        <h5>Liste des Séances</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th><i class="fas fa-book"></i> Matière</th>
+                        <th><i class="fas fa-door-open"></i> Salle</th>
+                        <th><i class="fas fa-chalkboard-user"></i> Enseignant</th>
+                        <th><i class="fas fa-calendar"></i> Date</th>
+                        <th><i class="fas fa-clock"></i> Heure début</th>
+                        <th><i class="fas fa-clock"></i> Heure fin</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for seance in seances %}
+                    <tr>
+                        <td>
+                            <span class="badge bg-info">{{ seance.matiere.nom }}</span>
+                        </td>
+                        <td>{{ seance.salle.nom }}</td>
+                        <td>{{ seance.enseignant.nom }}</td>
+                        <td>{{ seance.date|date:"d/m/Y" }}</td>
+                        <td><strong>{{ seance.heure_debut }}</strong></td>
+                        <td><strong>{{ seance.heure_fin }}</strong></td>
+                        <td>
+                            <a href="/admin/seances/seance/{{ seance.id }}/change/" class="btn btn-sm btn-warning">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <a href="/admin/seances/seance/{{ seance.id }}/delete/" class="btn btn-sm btn-danger">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-muted">
+                            <i class="fas fa-inbox"></i> Aucune séance disponible
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

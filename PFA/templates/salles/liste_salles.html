@@ -1,0 +1,216 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Salles - Emploi du temps{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="mb-2">
+                        <i class="fas fa-door-open text-secondary me-3"></i>
+                        Gestion des Salles
+                    </h1>
+                    <p class="text-muted mb-0">Gérez les salles de cours et leurs équipements</p>
+                </div>
+                {% if can_edit %}
+                <a href="/admin/salles/salle/add/" class="btn btn-secondary btn-lg me-2">
+                    <i class="fas fa-plus me-2"></i>
+                    Ajouter une Salle
+                </a>
+                {% endif %}
+                <a href="{% url 'salles:verifier_disponibilite' %}" class="btn btn-success btn-lg">
+                    <i class="fas fa-calendar-check me-2"></i>
+                    Vérifier Disponibilité
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card stats-card border-secondary">
+                <div class="card-body text-center">
+                    <div class="stats-icon bg-secondary text-white rounded-circle mb-3">
+                        <i class="fas fa-door-open fa-2x"></i>
+                    </div>
+                    <h3 class="card-title mb-1">{{ salles|length }}</h3>
+                    <p class="card-text text-muted">Total Salles</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card stats-card border-success">
+                <div class="card-body text-center">
+                    <div class="stats-icon bg-success text-white rounded-circle mb-3">
+                        <i class="fas fa-check-circle fa-2x"></i>
+                    </div>
+                    <h3 class="card-title mb-1">{{ salles|length }}</h3>
+                    <p class="card-text text-muted">Disponibles</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search and Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-search"></i></span>
+                        <input type="text" id="searchSalles" class="form-control" placeholder="Rechercher par numéro, bâtiment ou équipement...">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" id="filterBatiment">
+                        <option value="">Tous les bâtiments</option>
+                        <option value="A">Bâtiment A</option>
+                        <option value="B">Bâtiment B</option>
+                        <option value="C">Bâtiment C</option>
+                        <option value="D">Bâtiment D</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" id="filterCapacite">
+                        <option value="">Toutes capacités</option>
+                        <option value="1-20">1-20 places</option>
+                        <option value="21-50">21-50 places</option>
+                        <option value="51-100">51-100 places</option>
+                        <option value="100+">100+ places</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rooms Grid -->
+    <div class="row" id="sallesGrid">
+        {% for salle in salles %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card room-card h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="avatar-circle bg-secondary text-white me-3">
+                            <i class="fas fa-door-open"></i>
+                        </div>
+                        <div>
+                            <h5 class="card-title mb-1">{{ salle.nom }}</h5>
+                            <small class="text-muted">ID: {{ salle.id }}</small>
+                        </div>
+                    </div>
+
+                    <div class="room-info">
+                        {% if salle.batiment %}
+                        <div class="info-item mb-2">
+                            <i class="fas fa-building text-primary me-2"></i>
+                            <span class="badge bg-info">{{ salle.batiment }}</span>
+                        </div>
+                        {% endif %}
+
+                        {% if salle.etage %}
+                        <div class="info-item mb-2">
+                            <i class="fas fa-layer-group text-success me-2"></i>
+                            <span>Étage {{ salle.etage }}</span>
+                        </div>
+                        {% endif %}
+
+                        {% if salle.capacite %}
+                        <div class="info-item mb-2">
+                            <i class="fas fa-users text-warning me-2"></i>
+                            <span><strong>{{ salle.capacite }}</strong> places</span>
+                        </div>
+                        {% endif %}
+
+                        {% if salle.equipement %}
+                        <div class="info-item mb-3">
+                            <i class="fas fa-tools text-info me-2"></i>
+                            <span class="text-muted small">{{ salle.equipement }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="card-footer bg-light">
+                    <div class="d-flex justify-content-between">
+                        <a href="/admin/salles/salle/{{ salle.id }}/change/" class="btn btn-outline-secondary btn-sm">
+                            <i class="fas fa-edit me-1"></i>Modifier
+                        </a>
+                        <a href="/admin/salles/salle/{{ salle.id }}/delete/" class="btn btn-outline-danger btn-sm">
+                            <i class="fas fa-trash me-1"></i>Supprimer
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="text-center py-5">
+                <i class="fas fa-door-open fa-4x text-muted mb-3"></i>
+                <h4 class="text-muted">Aucune salle trouvée</h4>
+                <p class="text-muted">Commencez par ajouter votre première salle.</p>
+                <a href="/admin/salles/salle/add/" class="btn btn-secondary">
+                    <i class="fas fa-plus me-2"></i>Ajouter une Salle
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+.stats-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.stats-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+}
+
+.stats-icon {
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+}
+
+.room-card {
+    transition: all 0.3s ease;
+    border: none;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.room-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+.avatar-circle {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+}
+
+.info-item {
+    display: flex;
+    align-items: center;
+    font-size: 0.9rem;
+}
+
+.info-item i {
+    width: 16px;
+}
+</style>
+
+{% endblock %}

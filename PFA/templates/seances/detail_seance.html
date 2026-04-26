@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Détail de la Séance - Emploi du temps{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1><i class="fas fa-clock"></i> Détail de la Séance</h1>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{% url 'seances:liste_seances' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Retour
+        </a>
+        <a href="/admin/seances/seance/{{ seance.id }}/change/" class="btn btn-warning">
+            <i class="fas fa-edit"></i> Modifier
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-success text-white">
+        <h5><i class="fas fa-info-circle"></i> Informations de la séance</h5>
+    </div>
+    <div class="card-body">
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <h6 class="text-muted">Matière</h6>
+                <p class="h5">
+                    <span class="badge bg-accent">{{ seance.matiere.nom }}</span>
+                </p>
+            </div>
+            <div class="col-md-6">
+                <h6 class="text-muted">Salle</h6>
+                <p class="h5">
+                    <a href="{% url 'salles:detail' seance.salle.id %}" class="btn btn-sm btn-info">
+                        {{ seance.salle.nom }}
+                    </a>
+                </p>
+            </div>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <h6 class="text-muted">Enseignant</h6>
+                <p class="h5">
+                    <a href="{% url 'enseignants:detail' seance.enseignant.id %}" class="btn btn-sm btn-info">
+                        {{ seance.enseignant.nom }} {{ seance.enseignant.prenom }}
+                    </a>
+                </p>
+            </div>
+            <div class="col-md-6">
+                <h6 class="text-muted">Date</h6>
+                <p class="h5">
+                    <i class="fas fa-calendar"></i> {{ seance.date|date:"d/m/Y" }}
+                </p>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <h6 class="text-muted">Heure de début</h6>
+                <p class="h5">
+                    <i class="fas fa-clock"></i> <strong>{{ seance.heure_debut }}</strong>
+                </p>
+            </div>
+            <div class="col-md-6">
+                <h6 class="text-muted">Heure de fin</h6>
+                <p class="h5">
+                    <i class="fas fa-clock"></i> <strong>{{ seance.heure_fin }}</strong>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

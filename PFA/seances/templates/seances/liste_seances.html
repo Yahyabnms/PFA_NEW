@@ -1,0 +1,121 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Emploi du temps</title>
+
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+
+
+<header class="navbar">
+    <div class="logo"> Emploi du temps</div>
+    <nav>
+        <a href="#">Accueil</a>
+        <a href="#">Séances</a>
+    </nav>
+</header>
+
+<div class="container">
+
+    <h1>Emploi du temps</h1>
+
+    <!-- FILTRES -->
+    <div class="filters">
+        <form method="get">
+
+            <label>Enseignant :</label>
+            <select name="enseignant">
+                <option value="">Tous</option>
+                {% for ens in enseignants %}
+                <option value="{{ ens.id }}" {% if request.GET.enseignant == ens.id|stringformat:"s" %}selected{% endif %}>
+                    {{ ens.nom }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <label>Salle :</label>
+            <select name="salle">
+                <option value="">Toutes</option>
+                {% for sal in salles %}
+                <option value="{{ sal.id }}" {% if request.GET.salle == sal.id|stringformat:"s" %}selected{% endif %}>
+                    {{ sal.nom }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit">Filtrer</button>
+
+        </form>
+    </div>
+
+    <!-- ACTIONS JS -->
+    <div class="actions">
+
+        <input 
+            type="text" 
+            id="searchInput" 
+            placeholder="🔍 Rechercher matière, salle, enseignant..."
+            class="search-box"
+        >
+
+        <button onclick="resetTable()">Reset</button>
+
+        <button onclick="printTable()">Imprimer</button>
+
+    </div>
+
+    <!-- TABLE -->
+    <div class="table-container">
+
+        <h2>Mes Séances</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Matière</th>
+                    <th>Salle</th>
+                    <th>Enseignant</th>
+                    <th>Date</th>
+                    <th>Heure début</th>
+                    <th>Heure fin</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for seance in seances %}
+                <tr>
+                    <td>{{ seance.matiere.nom }}</td>
+                    <td>{{ seance.salle.nom }}</td>
+                    <td>{{ seance.enseignant.nom }}</td>
+                    <td>{{ seance.date }}</td>
+                    <td>{{ seance.heure_debut }}</td>
+                    <td>{{ seance.heure_fin }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="empty-message">
+                        Aucune séance disponible
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+
+</div>
+
+<footer>
+    © 2026 - Gestion Emploi du temps
+</footer>
+
+<script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'js/script.js' %}"></script>
+
+</body>
+</html>

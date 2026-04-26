@@ -1,0 +1,321 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Connexion - Emploi du temps{% endblock %}
+
+{% block nav_menu %}{% endblock %}
+
+{% block main_class %}{% endblock %}
+
+{% block content %}
+<style>
+.login-container {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 0;
+}
+ 
+.role-card {
+    border: none;
+    border-radius: 15px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    height: 100%;
+}
+ 
+.role-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+}
+ 
+.role-card.selected {
+    border: 3px solid #007bff;
+    transform: translateY(-5px);
+}
+ 
+.role-card .card-header {
+    padding: 2rem;
+    text-align: center;
+    border-bottom: none;
+}
+ 
+.role-card .card-body {
+    padding: 1.5rem;
+    text-align: center;
+}
+ 
+.role-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+}
+ 
+.admin-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+ 
+.enseignant-header {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+}
+ 
+.etudiant-header {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    color: white;
+}
+ 
+.login-form {
+    display: none;
+    margin-top: 2rem;
+}
+ 
+.login-form.active {
+    display: block;
+    animation: fadeIn 0.5s ease;
+}
+ 
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+ 
+.form-control-lg {
+    border-radius: 10px;
+    border: 2px solid #e9ecef;
+    transition: all 0.3s ease;
+}
+ 
+.form-control-lg:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 0 0.2rem rgba(0,123,255,0.25);
+}
+ 
+.btn-login {
+    border-radius: 10px;
+    padding: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: all 0.3s ease;
+}
+ 
+.btn-login:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+}
+
+nav, footer {
+    display: none;
+}
+</style>
+ 
+<div class="login-container">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <!-- Titre principal -->
+                <div class="text-center mb-5">
+                    <h1 class="display-4 fw-bold text-white mb-3">
+                        Gestion Emploi du temps
+                    </h1>
+                    <p class="lead text-white-50">
+                        Sélectionnez votre rôle pour vous connecter
+                    </p>
+                </div>
+ 
+                <!-- Cartes de sélection de rôle -->
+                <div class="row g-4 mb-5" id="roleSelection">
+                    <div class="col-md-4">
+                        <div class="card role-card" data-role="admin">
+                            <div class="card-header admin-header">
+                                <div class="role-icon">
+                                    <i class="fas fa-user-shield"></i>
+                                </div>
+                                <h4 class="mb-0">Administrateur</h4>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-muted">
+                                    Accès complet à la gestion du système
+                                </p>
+                                <div class="badge bg-primary">Accès total</div>
+                            </div>
+                        </div>
+                    </div>
+ 
+                    <div class="col-md-4">
+                        <div class="card role-card" data-role="enseignant">
+                            <div class="card-header enseignant-header">
+                                <div class="role-icon">
+                                    <i class="fas fa-chalkboard-teacher"></i>
+                                </div>
+                                <h4 class="mb-0">Enseignant</h4>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-muted">
+                                    Gestion des séances et emploi du temps
+                                </p>
+                                <div class="badge bg-success">Enseignant</div>
+                            </div>
+                        </div>
+                    </div>
+ 
+                    <div class="col-md-4">
+                        <div class="card role-card" data-role="etudiant">
+                            <div class="card-header etudiant-header">
+                                <div class="role-icon">
+                                    <i class="fas fa-user-graduate"></i>
+                                </div>
+                                <h4 class="mb-0">Étudiant</h4>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-muted">
+                                    Consultation de l'emploi du temps
+                                </p>
+                                <div class="badge bg-info">Étudiant</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+ 
+                <!-- Formulaire de connexion -->
+                <div class="row justify-content-center">
+                    <div class="col-md-6">
+                        <div class="card shadow-lg login-form" id="loginForm">
+                            <div class="card-header bg-white py-4">
+                                <h3 class="mb-0 text-center">
+                                    Connexion <span id="selectedRoleText"></span>
+                                </h3>
+                            </div>
+                            <div class="card-body p-5">
+                                {% if messages %}
+                                    {% for message in messages %}
+                                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                        {{ message }}
+                                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                    </div>
+                                    {% endfor %}
+                                {% endif %}
+ 
+                                <form method="POST" action="">
+                                    {% csrf_token %}
+                                    <input type="hidden" id="selectedRole" name="role" value="">
+ 
+                                    <div class="mb-3">
+                                        <label for="username" class="form-label fw-bold">
+                                            Nom d'utilisateur
+                                        </label>
+                                        <input 
+                                            type="text" 
+                                            class="form-control form-control-lg" 
+                                            id="username"
+                                            name="username"
+                                            placeholder="Entrez votre nom d'utilisateur"
+                                            required
+                                            autofocus
+                                        >
+                                    </div>
+ 
+                                    <div class="mb-4">
+                                        <label for="password" class="form-label fw-bold">
+                                            Mot de passe
+                                        </label>
+                                        <input 
+                                            type="password" 
+                                            class="form-control form-control-lg" 
+                                            id="password"
+                                            name="password"
+                                            placeholder="Entrez votre mot de passe"
+                                            required
+                                        >
+                                    </div>
+ 
+                                    <button type="submit" class="btn btn-primary btn-lg w-100 btn-login mb-3">
+                                        Se connecter
+                                    </button>
+ 
+                                    <div class="text-center">
+                                        <button type="button" class="btn btn-outline-secondary btn-sm" id="backToRoles">
+                                            Changer de rôle
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+ 
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const roleCards = document.querySelectorAll('.role-card');
+    const roleSelection = document.getElementById('roleSelection');
+    const loginForm = document.getElementById('loginForm');
+    const selectedRoleInput = document.getElementById('selectedRole');
+    const selectedRoleText = document.getElementById('selectedRoleText');
+    const backToRolesBtn = document.getElementById('backToRoles');
+ 
+    const roleNames = {
+        'admin': 'Administrateur',
+        'enseignant': 'Enseignant',
+        'etudiant': 'Étudiant'
+    };
+ 
+    roleCards.forEach(card => {
+        card.addEventListener('click', function() {
+            const role = this.dataset.role;
+ 
+            // Retirer la classe selected de toutes les cartes
+            roleCards.forEach(c => c.classList.remove('selected'));
+ 
+            // Ajouter la classe selected à la carte cliquée
+            this.classList.add('selected');
+ 
+            // Mettre à jour le formulaire
+            selectedRoleInput.value = role;
+            selectedRoleText.textContent = `- ${roleNames[role]}`;
+ 
+            // Afficher le formulaire avec animation
+            setTimeout(() => {
+                roleSelection.style.display = 'none';
+                loginForm.classList.add('active');
+            }, 300);
+        });
+    });
+ 
+    backToRolesBtn.addEventListener('click', function() {
+        // Masquer le formulaire
+        loginForm.classList.remove('active');
+ 
+        // Réafficher la sélection de rôle
+        setTimeout(() => {
+            roleSelection.style.display = 'flex';
+            roleCards.forEach(c => c.classList.remove('selected'));
+            selectedRoleInput.value = '';
+            selectedRoleText.textContent = '';
+        }, 300);
+    });
+ 
+    // Effet de survol pour les cartes
+    roleCards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            if (!this.classList.contains('selected')) {
+                this.style.transform = 'translateY(-5px)';
+            }
+        });
+ 
+        card.addEventListener('mouseleave', function() {
+            if (!this.classList.contains('selected')) {
+                this.style.transform = 'translateY(0)';
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

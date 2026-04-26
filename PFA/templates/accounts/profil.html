@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mon Profil{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h1 class="display-4 fw-bold mb-2">
+            <i class="fas {{ profil.icon }}" style="color: var(--primary-color);"></i> Mon Profil
+        </h1>
+        <p class="lead text-muted">{{ profil.role }}</p>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0"><i class="fas fa-id-card"></i> Informations personnelles</h4>
+            </div>
+            <div class="card-body p-4">
+                <table class="table table-borderless">
+                    <tr>
+                        <td class="fw-bold" style="width: 30%;"><i class="fas fa-user"></i> Nom d'utilisateur</td>
+                        <td>{{ profil.username }}</td>
+                    </tr>
+                    {% if profil.prenom or profil.nom %}
+                    <tr>
+                        <td class="fw-bold"><i class="fas fa-user-tag"></i> Nom complet</td>
+                        <td>{{ profil.prenom }} {{ profil.nom }}</td>
+                    </tr>
+                    {% endif %}
+                    {% if profil.first_name or profil.last_name %}
+                    <tr>
+                        <td class="fw-bold"><i class="fas fa-user-tag"></i> Nom (compte)</td>
+                        <td>{{ profil.first_name }} {{ profil.last_name }}</td>
+                    </tr>
+                    {% endif %}
+                    <tr>
+                        <td class="fw-bold"><i class="fas fa-envelope"></i> Email</td>
+                        <td>{{ profil.email|default:"Non renseigné" }}</td>
+                    </tr>
+                    {% if profil.email_prof %}
+                    <tr>
+                        <td class="fw-bold"><i class="fas fa-envelope-open"></i> Email professionnel</td>
+                        <td>{{ profil.email_prof }}</td>
+                    </tr>
+                    {% endif %}
+                    {% if profil.groupe %}
+                    <tr>
+                        <td class="fw-bold"><i class="fas fa-users"></i> Groupe</td>
+                        <td><span class="badge bg-info">{{ profil.groupe }}</span></td>
+                    </tr>
+                    {% endif %}
+                    <tr>
+                        <td class="fw-bold"><i class="fas fa-calendar-plus"></i> Date d'inscription</td>
+                        <td>{{ profil.date_joined|date:"d/m/Y H:i" }}</td>
+                    </tr>
+                    <tr>
+                        <td class="fw-bold"><i class="fas fa-user-shield"></i> Rôle</td>
+                        <td><span class="badge bg-success">{{ profil.role }}</span></td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card-footer text-center">
+                <a href="{% url 'accounts:home' %}" class="btn btn-primary me-2">
+                    <i class="fas fa-home"></i> Retour à l'accueil
+                </a>
+                <a href="{% url 'accounts:edit_profil' %}" class="btn btn-warning">
+                    <i class="fas fa-edit"></i> Modifier mon profil
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

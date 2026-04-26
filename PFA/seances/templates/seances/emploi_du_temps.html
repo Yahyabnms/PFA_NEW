@@ -1,0 +1,241 @@
+{% load static %}
+{% load auth_extras %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emploi du temps</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-success sticky-top shadow-sm">
+    <div class="container-fluid">
+        <a class="navbar-brand fw-bold" href="{% url 'accounts:home' %}">
+            <i class="fas fa-calendar-alt"></i> Emploi du temps
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto align-items-lg-center">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'accounts:home' %}">
+                        <i class="fas fa-home"></i> Accueil
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="{% url 'seances:emploi_du_temps' %}">
+                        <i class="fas fa-clock"></i> Séances
+                    </a>
+                </li>
+                {% if user.is_authenticated %}
+                    {% if user|is_admin %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'enseignants:liste' %}">
+                                <i class="fas fa-chalkboard-user"></i> Enseignants
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'etudiants:liste' %}">
+                                <i class="fas fa-user-graduate"></i> Étudiants
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'salles:liste' %}">
+                                <i class="fas fa-door-open"></i> Salles
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'matieres:liste' %}">
+                                <i class="fas fa-book"></i> Matières
+                            </a>
+                        </li>
+                    {% elif user|is_enseignant %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'salles:liste' %}">
+                                <i class="fas fa-door-open"></i> Salles
+                            </a>
+                        </li>
+                    {% endif %}
+                {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'enseignants:liste' %}">
+                            <i class="fas fa-chalkboard-user"></i> Enseignants
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'etudiants:liste' %}">
+                            <i class="fas fa-user-graduate"></i> Étudiants
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'salles:liste' %}">
+                            <i class="fas fa-door-open"></i> Salles
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'matieres:liste' %}">
+                            <i class="fas fa-book"></i> Matières
+                        </a>
+                    </li>
+                {% endif %}
+                <li class="nav-item dropdown">
+                    {% if user.is_authenticated %}
+                    <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-user-circle"></i> {{ user.username }}
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                        <li><a class="dropdown-item" href="{% url 'accounts:profil' %}">
+                            <i class="fas fa-id-card"></i> Mon Profil
+                        </a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="{% url 'accounts:logout' %}">
+                            <i class="fas fa-sign-out-alt"></i> Déconnexion
+                        </a></li>
+                    </ul>
+                    {% else %}
+                    <a class="nav-link" href="{% url 'accounts:login' %}">
+                        <i class="fas fa-sign-in-alt"></i> Connexion
+                    </a>
+                    {% endif %}
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Messages d'alerte -->
+{% if messages %}
+<div class="container mt-3">
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="container my-5">
+    <!-- Titre et bouton -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <h1><i class="fas fa-calendar-check"></i> Emploi du temps hebdomadaire</h1>
+        </div>
+        <div class="col-md-6 text-end">
+            {% if can_edit %}
+            <button type="button" class="btn btn-add-session btn-lg" data-bs-toggle="modal" data-bs-target="#addSessionModal">
+                <i class="fas fa-plus"></i> Ajouter une séance
+            </button>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Navigation des semaines -->
+    <div class="week-navigation">
+        <a href="?semaine={{ semaine_precedente|date:'Y-m-d' }}" class="btn btn-secondary">Semaine précédente</a>
+        <span>Semaine du {{ semaine_courante|date:'d/m/Y' }} au {{ semaine_courante|date:'d/m/Y'|add:6 }}</span>
+        <a href="?semaine={{ semaine_suivante|date:'Y-m-d' }}" class="btn btn-secondary">Semaine suivante</a>
+    </div>
+
+    <!-- Grille des jours -->
+    <div class="timetable-container">
+        <table class="timetable-table">
+            <thead>
+                <tr>
+                    <th class="time-column">Heure</th>
+                    {% for jour in jours %}
+                    <th class="day-header">{{ jour.nom }}<br><small>{{ jour.date|date:'d/m' }}</small></th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for ligne in emploi_data %}
+                <tr>
+                    <td class="time-column">{{ ligne.heure }}</td>
+                    {% for jour_data in ligne.jours %}
+                    <td class="session-cell">
+                        {% for seance in jour_data.seances %}
+                        <div class="session-item">
+                            <strong>{{ seance.matiere.nom }}</strong><br>
+                            {{ seance.heure_debut }} - {{ seance.heure_fin }}<br>
+                            <small>Salle: {{ seance.salle.nom }}</small><br>
+                            <small>Prof: {{ seance.enseignant.nom }}</small>
+                        </div>
+                        {% endfor %}
+                    </td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Modal pour ajouter une séance -->
+    {% if can_edit %}
+    <div class="modal fade" id="addSessionModal" tabindex="-1" aria-labelledby="addSessionModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addSessionModalLabel">Ajouter une séance</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form method="post" id="addSessionForm">
+                    <div class="modal-body">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ form.salle.label_tag }}
+                                {{ form.salle }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                {{ form.enseignant.label_tag }}
+                                {{ form.enseignant }}
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ form.matiere.label_tag }}
+                                {{ form.matiere }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                {{ form.date.label_tag }}
+                                {{ form.date }}
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ form.heure_debut.label_tag }}
+                                {{ form.heure_debut }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                {{ form.heure_fin.label_tag }}
+                                {{ form.heure_fin }}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                        <button type="submit" class="btn btn-primary">Ajouter</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+
+<!-- Footer -->
+<footer class="bg-dark text-white text-center py-4 mt-5">
+    <p>&copy; 2026 - Gestion Emploi du temps. Tous droits réservés.</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

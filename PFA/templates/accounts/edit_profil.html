@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Modifier mon Profil{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h1 class="display-4 fw-bold mb-2">
+            <i class="fas fa-user-edit" style="color: var(--primary-color);"></i> Modifier mon Profil
+        </h1>
+        <p class="lead text-muted">Mettez à jour vos informations personnelles</p>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="fas fa-edit"></i> Informations à modifier</h4>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" action="{% url 'accounts:edit_profil' %}">
+                    {% csrf_token %}
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="first_name" class="form-label fw-bold">
+                                <i class="fas fa-user"></i> Prénom (compte)
+                            </label>
+                            <input type="text" class="form-control" id="first_name" name="first_name" 
+                                   value="{{ user.first_name|default:'' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="last_name" class="form-label fw-bold">
+                                <i class="fas fa-user"></i> Nom (compte)
+                            </label>
+                            <input type="text" class="form-control" id="last_name" name="last_name" 
+                                   value="{{ user.last_name|default:'' }}">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="email" class="form-label fw-bold">
+                            <i class="fas fa-envelope"></i> Email
+                        </label>
+                        <input type="email" class="form-control" id="email" name="email" 
+                               value="{{ user.email|default:'' }}">
+                    </div>
+                    
+                    {% if profil %}
+                    <hr class="my-4">
+                    <h5 class="mb-3 text-muted"><i class="fas fa-id-card"></i> Informations du profil</h5>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="prenom" class="form-label fw-bold">
+                                <i class="fas fa-user-tag"></i> Prénom
+                            </label>
+                            <input type="text" class="form-control" id="prenom" name="prenom" 
+                                   value="{{ profil.prenom|default:'' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="nom" class="form-label fw-bold">
+                                <i class="fas fa-user-tag"></i> Nom
+                            </label>
+                            <input type="text" class="form-control" id="nom" name="nom" 
+                                   value="{{ profil.nom|default:'' }}">
+                        </div>
+                    </div>
+                    
+                    {% if profil.groupe %}
+                    <div class="mb-3">
+                        <label for="groupe" class="form-label fw-bold">
+                            <i class="fas fa-users"></i> Groupe
+                        </label>
+                        <input type="text" class="form-control" id="groupe" name="groupe" 
+                               value="{{ profil.groupe|default:'' }}">
+                    </div>
+                    {% endif %}
+                    
+                    {% if profil.email %}
+                    <div class="mb-3">
+                        <label for="email_prof" class="form-label fw-bold">
+                            <i class="fas fa-envelope-open"></i> Email professionnel
+                        </label>
+                        <input type="email" class="form-control" id="email_prof" name="email_prof" 
+                               value="{{ profil.email|default:'' }}">
+                    </div>
+                    {% endif %}
+                    {% endif %}
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                        <a href="{% url 'accounts:profil' %}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Annuler
+                        </a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-save"></i> Enregistrer les modifications
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
